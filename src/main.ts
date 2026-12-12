@@ -14,6 +14,7 @@ let displayJokes: IndexedJoke[] = [...allJokes];
 let currentIndex = 0;
 let observer: IntersectionObserver | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+let alwaysReveal = false;
 
 function escapeHtml(text: string): string {
 	return text
@@ -24,15 +25,36 @@ function escapeHtml(text: string): string {
 }
 
 function createCardHtml(joke: IndexedJoke, batchPos: number): string {
+	const number = joke.originalIndex + 1;
 	return `
-    <div class="card" tabindex="0" role="button" aria-expanded="false" style="--i:${batchPos}">
-      <span class="card-number">${joke.originalIndex + 1}</span>
+    <div class="card" style="--i:${batchPos}">
+      <span class="card-number">${number}</span>
       <div>
         <div class="question">${escapeHtml(joke.question)}</div>
-        <div class="answer-wrap"><div class="answer">${escapeHtml(joke.answer)}</div></div>
+        <div class="answer-wrap"><div class="answer" id="answer-${number}">${escapeHtml(joke.answer)}</div></div>
       </div>
       <svg class="ico card-toggle" aria-hidden="true"><use href="#i-plus" /></svg>
     </div>`;
+}
+
+// The question is the control that opens its answer. With always-reveal on
+// there is nothing to open, so it goes back to plain text.
+function syncQuestionControl(question: Element) {
+	if (alwaysReveal) {
+		for (const attr of ["role", "tabindex", "aria-expanded", "aria-controls"]) {
+			question.removeAttribute(attr);
+		}
+		return;
+	}
+	const card = question.closest(".card");
+	const answerId = card?.querySelector(".answer")?.id;
+	question.setAttribute("role", "button");
+	question.setAttribute("tabindex", "0");
+	question.setAttribute(
+		"aria-expanded",
+		String(card?.classList.contains("revealed") ?? false),
+	);
+	if (answerId) question.setAttribute("aria-controls", answerId);
 }
 
 function renderBatch(container: HTMLElement) {
@@ -47,20 +69,27 @@ function renderBatch(container: HTMLElement) {
 		if (!joke) continue;
 		temp.innerHTML = createCardHtml(joke, i - currentIndex);
 		const card = temp.firstElementChild as HTMLElement;
-		const toggle = () => {
-			card.classList.toggle("revealed");
-			card.setAttribute(
-				"aria-expanded",
-				String(card.classList.contains("revealed")),
-			);
-		};
-		card.addEventListener("click", toggle);
-		card.addEventListener("keydown", (e) => {
-			if (e.key === "Enter" || e.key === " ") {
-				e.preventDefault();
+		const question = card.querySelector<HTMLElement>(".question");
+		if (question) {
+			syncQuestionControl(question);
+			const toggle = () => {
+				if (alwaysReveal) return;
+				const revealed = card.classList.toggle("revealed");
+				question.setAttribute("aria-expanded", String(revealed));
+			};
+			// The whole row is the pointer target; the question is the keyboard one
+			card.addEventListener("click", () => {
+				// Dragging to select joke text ends in a click: leave the card as it is
+				if (window.getSelection()?.toString()) return;
 				toggle();
-			}
-		});
+			});
+			question.addEventListener("keydown", (e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					toggle();
+				}
+			});
+		}
 		fragment.appendChild(card);
 	}
 
@@ -162,24 +191,23 @@ function search(query: string) {
 	const q = query.trim().toLowerCase();
 	const countEl = document.getElementById("search-count");
 
-	if (!q) {
-		if (countEl) countEl.textContent = `${allJokes.length}개`;
-		resetCards([...allJokes]);
-		return;
-	}
-
-	const filtered = allJokes.filter(
-		(j) =>
-			j.question.toLowerCase().includes(q) ||
-			j.answer.toLowerCase().includes(q),
-	);
+	const filtered = q
+		? allJokes.filter(
+				(j) =>
+					j.question.toLowerCase().includes(q) ||
+					j.answer.toLowerCase().includes(q),
+			)
+		: [...allJokes];
 
 	if (countEl) countEl.textContent = `${filtered.length}개`;
 	resetCards(filtered, query.trim());
+	// Results start at the first match, wherever the old list was scrolled to
+	window.scrollTo({ top: 0 });
 }
 
 // --- Random ---
-function showRandom() {
+// fromInline: the press came from the "다음 랜덤" button under the joke
+function showRandom(fromInline = false) {
 	const idx = Math.floor(Math.random() * allJokes.length);
 	const joke = allJokes[idx];
 	if (!joke) return;
@@ -197,59 +225,89 @@ function showRandom() {
 		actions.innerHTML =
 			'<button type="button" class="inline-random-btn"><svg class="ico" aria-hidden="true"><use href="#i-dice-five" /></svg>다음 랜덤</button>' +
 			'<button type="button" class="inline-back-btn">전체 보기</button>';
-		actions
-			.querySelector(".inline-random-btn")
-			?.addEventListener("click", showRandom);
-		actions
-			.querySelector(".inline-back-btn")
-			?.addEventListener("click", () => search(""));
+		const nextBtn =
+			actions.querySelector<HTMLButtonElement>(".inline-random-btn");
+		nextBtn?.addEventListener("click", () => showRandom(true));
+		actions.querySelector(".inline-back-btn")?.addEventListener("click", () => {
+			search("");
+			// This button goes away with the random view: hand focus back to
+			// the button that opened it
+			document.getElementById("random-btn")?.focus({ preventScroll: true });
+		});
 		container.insertBefore(
 			actions,
 			container.querySelector(".scroll-sentinel"),
 		);
+		// Re-rendering removed the button that was pressed; focus its replacement
+		if (fromInline) nextBtn?.focus({ preventScroll: true });
 	}
 
 	window.scrollTo({ top: 0 });
 }
 
 // --- Dark mode ---
-function setDarkMode(dark: boolean) {
+const DARK_KEY = "dadjoke-dark";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyDarkMode(dark: boolean) {
 	if (dark) {
 		document.documentElement.setAttribute("data-theme", "dark");
 	} else {
 		document.documentElement.removeAttribute("data-theme");
 	}
+}
+
+// Only the toggle saves a choice. Until then the system setting decides.
+function setDarkMode(dark: boolean) {
+	applyDarkMode(dark);
 
 	try {
-		localStorage.setItem("dadjoke-dark", dark ? "1" : "0");
+		localStorage.setItem(DARK_KEY, dark ? "1" : "0");
 	} catch {
 		/* noop */
 	}
 }
 
-function isDarkMode(): boolean {
+function savedDarkMode(): boolean | null {
 	try {
-		const saved = localStorage.getItem("dadjoke-dark");
+		const saved = localStorage.getItem(DARK_KEY);
 		if (saved !== null) return saved === "1";
 	} catch {
 		/* noop */
 	}
-	return window.matchMedia("(prefers-color-scheme: dark)").matches;
+	return null;
+}
+
+function isDarkMode(): boolean {
+	return savedDarkMode() ?? darkQuery.matches;
 }
 
 // --- Always-reveal ---
+const introEl = document.getElementById("intro");
+const introDefault = introEl?.textContent?.trim() ?? "";
+
 function setAlwaysReveal(on: boolean) {
+	alwaysReveal = on;
+
 	const container = document.getElementById("cards");
 	if (container) {
 		container.classList.toggle("always-reveal", on);
 		// When turning off always-reveal, remove revealed class from all cards
 		if (!on) {
-			const cards = container.querySelectorAll(".card.revealed");
-			cards.forEach((card) => {
+			for (const card of container.querySelectorAll(".card.revealed")) {
 				card.classList.remove("revealed");
-				card.setAttribute("aria-expanded", "false");
-			});
+			}
 		}
+		for (const question of container.querySelectorAll(".question")) {
+			syncQuestionControl(question);
+		}
+	}
+
+	// The line under the top bar says how answers open, so it follows the mode
+	if (introEl) {
+		introEl.textContent = on
+			? (introEl.dataset.alwaysReveal ?? introDefault)
+			: introDefault;
 	}
 
 	const btn = document.getElementById("reveal-toggle");
@@ -283,7 +341,12 @@ if (searchCountEl) searchCountEl.textContent = `${allJokes.length}개`;
 
 // Version
 const versionEl = document.getElementById("version");
-if (versionEl) versionEl.textContent = process.env.PUBLIC_APP_VERSION ?? "";
+if (versionEl) {
+	const version = process.env.PUBLIC_APP_VERSION ?? "";
+	versionEl.textContent = version;
+	// Narrow screens cut the label short; the full value stays in the tooltip
+	versionEl.title = version;
+}
 
 // Shuffle
 document.querySelector(".shuffle-btn")?.addEventListener("click", shuffle);
@@ -306,11 +369,12 @@ if (searchClearBtn) {
 }
 
 // Random
-document.getElementById("random-btn")?.addEventListener("click", showRandom);
+document
+	.getElementById("random-btn")
+	?.addEventListener("click", () => showRandom());
 
 // Scroll-to-top: show once the intro line has scrolled above the viewport
 const scrollTopBtn = document.getElementById("scroll-top");
-const introEl = document.getElementById("intro");
 if (scrollTopBtn && introEl) {
 	new IntersectionObserver(([entry]) => {
 		if (!entry) return;
@@ -334,8 +398,11 @@ if (darkToggleBtn) {
 	});
 }
 
-// Restore dark mode preference
-setDarkMode(isDarkMode());
+// Restore the saved choice, or follow the system when there is none
+applyDarkMode(isDarkMode());
+darkQuery.addEventListener("change", (e) => {
+	if (savedDarkMode() === null) applyDarkMode(e.matches);
+});
 
 // Always-reveal toggle
 const revealToggleBtn = document.getElementById("reveal-toggle");

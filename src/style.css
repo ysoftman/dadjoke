@@ -67,7 +67,7 @@ svg[hidden] {
 	display: none;
 }
 button:focus-visible,
-.card:focus-visible {
+.question:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
@@ -118,36 +118,49 @@ button:focus-visible,
 		backdrop-filter: blur(16px) saturate(1.6);
 	}
 }
+/* When the title and the buttons no longer fit side by side (enlarged text),
+   the buttons drop to a row of their own instead of leaving the screen. */
 .topbar-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	height: 3.5rem;
+	gap: 0.25rem 0.75rem;
+	min-height: 3.5rem;
+	padding-block: 0.375rem;
 }
 .brand {
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	gap: 0.125rem;
+	min-width: 0;
 	line-height: 1.25;
-	white-space: nowrap;
 }
 .topbar h1 {
 	font-size: 1.125rem;
 	font-weight: 800;
 	letter-spacing: -0.02em;
 }
+/* width 0 + min-width 100%: the build label fills the brand column but never
+   sets the bar's width, so on a narrow screen it is the label that gets cut. */
 .version {
+	width: 0;
+	min-width: 100%;
+	overflow: hidden;
 	font-family:
 		ui-monospace, "SF Mono", Menlo, "Cascadia Mono", "Roboto Mono", monospace;
 	font-size: 0.6875rem;
 	letter-spacing: 0.01em;
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	color: var(--muted);
 }
 .actions {
 	display: flex;
 	gap: 0.25rem;
+	margin-left: auto;
 }
 .icon-btn {
 	display: grid;
@@ -206,6 +219,7 @@ button:focus-visible,
 	display: flex;
 	align-items: center;
 	flex: 1;
+	container: search / inline-size;
 }
 .search-icon {
 	position: absolute;
@@ -279,6 +293,16 @@ button:focus-visible,
 	width: 1rem;
 	height: 1rem;
 }
+/* In a narrow box (small screen, enlarged text) the typed text gets the room.
+   The count stays in the page for screen readers. */
+@container search (max-width: 13rem) {
+	.search-box input {
+		padding-right: 2.5rem;
+	}
+	.search-count {
+		clip-path: inset(50%);
+	}
+}
 
 /* ====================== LIST ====================== */
 .intro {
@@ -298,23 +322,25 @@ button:focus-visible,
 	padding: 1.3125rem 0.5rem;
 	border-top: 1px solid var(--line);
 	cursor: pointer;
-	user-select: none;
-	scroll-margin-top: 7rem;
 	animation: rise 0.4s var(--ease) both;
 	animation-delay: calc(var(--i, 0) * 25ms);
 	transition:
 		background-color 0.2s,
 		transform 0.2s var(--ease);
 }
+/* With every answer shown a row has nothing to open, so it stops acting pressable */
+.cards.always-reveal .card {
+	cursor: auto;
+}
 @media (hover: hover) {
-	.card:hover {
+	.cards:not(.always-reveal) .card:hover {
 		background: var(--hover);
 	}
-	.card:hover .card-number {
+	.cards:not(.always-reveal) .card:hover .card-number {
 		color: var(--accent);
 	}
 }
-.card:active {
+.cards:not(.always-reveal) .card:active {
 	transform: scale(0.995);
 }
 .card-number {
@@ -333,6 +359,17 @@ button:focus-visible,
 	line-height: 1.45;
 	letter-spacing: -0.015em;
 	text-wrap: pretty;
+	/* room for the sticky top bar above and the row's ring around it */
+	scroll-margin-block: 8.5rem 2rem;
+}
+/* Keyboard focus sits on the question; the ring wraps its whole row.
+   Without :has() the ring stays on the question itself. */
+.card:has(.question:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+.card:has(.question:focus-visible) .question {
+	outline-color: transparent;
 }
 .answer-wrap {
 	display: grid;
@@ -349,7 +386,12 @@ button:focus-visible,
 	text-wrap: pretty;
 	color: var(--accent);
 	opacity: 0;
-	transition: opacity 0.3s;
+	/* hidden, not just transparent: a closed answer is out of reach of screen
+	   readers and find-in-page until the row has finished closing */
+	visibility: hidden;
+	transition:
+		opacity 0.3s,
+		visibility 0s 0.4s;
 }
 .card.revealed .answer-wrap,
 .cards.always-reveal .answer-wrap {
@@ -358,6 +400,8 @@ button:focus-visible,
 .card.revealed .answer,
 .cards.always-reveal .answer {
 	opacity: 1;
+	visibility: visible;
+	transition-delay: 0s;
 }
 .card-toggle {
 	margin-top: 0.2em;

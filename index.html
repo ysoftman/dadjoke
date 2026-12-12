@@ -144,7 +144,7 @@
               placeholder="검색"
               aria-label="조크 검색"
             />
-            <span class="search-count" id="search-count"></span>
+            <span class="search-count" id="search-count" role="status"></span>
             <button
               type="button"
               class="search-clear"
@@ -171,8 +171,14 @@
     </header>
 
     <main class="container">
-      <p class="intro" id="intro">질문을 누르면 정답이 보입니다.</p>
-      <div class="cards" id="cards" aria-live="polite"></div>
+      <p
+        class="intro"
+        id="intro"
+        data-always-reveal="정답을 모두 펼쳐 두었습니다."
+      >
+        질문을 누르면 정답이 보입니다.
+      </p>
+      <div class="cards" id="cards"></div>
     </main>
 
     <footer class="container">

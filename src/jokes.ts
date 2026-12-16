@@ -5,6 +5,38 @@ export interface Joke {
 
 export const jokes: Joke[] = [
 	{
+		question: "언제나 잘못을 비는 나무는?",
+		answer: "사과나무",
+	},
+	{
+		question: "굶는 사람이 많은 나라는?",
+		answer: "헝가리",
+	},
+	{
+		question: "세상에서 가장 더운 남자는?",
+		answer: "덥군",
+	},
+	{
+		question: "꽃이 제일 좋아하는 벌은?",
+		answer: "재벌",
+	},
+	{
+		question: "2 더하기 2는?",
+		answer: "덧니",
+	},
+	{
+		question: "세균 중 가장 센 세균은?",
+		answer: "대장균",
+	},
+	{
+		question: "어린 물고기는?",
+		answer: "영어",
+	},
+	{
+		question: "송해가 샤워하면?",
+		answer: "뽀송해",
+	},
+	{
 		question: "세상에서 가장 지루한 중학교는?",
 		answer: "로딩중학교",
 	},

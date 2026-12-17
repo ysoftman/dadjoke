@@ -17,7 +17,7 @@ export const jokes: Joke[] = [
 		answer: "덥군",
 	},
 	{
-		question: "꽃이 제일 좋아하는 벌은?",
+		question: "사람이 제일 좋아하는 벌은?",
 		answer: "재벌",
 	},
 	{

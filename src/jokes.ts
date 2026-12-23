@@ -5,6 +5,70 @@ export interface Joke {
 
 export const jokes: Joke[] = [
 	{
+		question: "사람이 먹지 못하는 간장은?",
+		answer: "애간장",
+	},
+	{
+		question: "물이 썩으면 나는 냄새는?",
+		answer: "수상한 냄새",
+	},
+	{
+		question: "부엉이가 물에 빠지면?",
+		answer: "첨부엉 첨부엉",
+	},
+	{
+		question: "비오는날 먹는 햄은?",
+		answer: "스팹",
+	},
+	{
+		question: "소가 이기면?",
+		answer: "우승",
+	},
+	{
+		question: "소가 1마리면?",
+		answer: "소원",
+	},
+	{
+		question: "소가 2마리면?",
+		answer: "투우",
+	},
+	{
+		question: "소가 4마리면?",
+		answer: "소포",
+	},
+	{
+		question: "소가 여러 마리면?",
+		answer: "소스",
+	},
+	{
+		question: "소가 노래하면?",
+		answer: "소송",
+	},
+	{
+		question: "소가 번개를 맞으면?",
+		answer: "우사인볼트",
+	},
+	{
+		question: "소가 죽으면?",
+		answer: "다이소",
+	},
+	{
+		question: "소가 불에 타면?",
+		answer: "탄소",
+	},
+	{
+		question: "소가 구걸을 한다면?",
+		answer: "우거지",
+	},
+	{
+		question: "소가 서울 가면?",
+		answer: "소울",
+	},
+	{
+		question: "소가 웃으면?",
+		answer: "우유",
+	},
+	{
 		question: "언제나 잘못을 비는 나무는?",
 		answer: "사과나무",
 	},
@@ -17,7 +81,7 @@ export const jokes: Joke[] = [
 		answer: "덥군",
 	},
 	{
-		question: "사람이 제일 좋아하는 벌은?",
+		question: "사람들이 제일 좋아하는 벌은?",
 		answer: "재벌",
 	},
 	{
@@ -39,10 +103,6 @@ export const jokes: Joke[] = [
 	{
 		question: "세상에서 가장 지루한 중학교는?",
 		answer: "로딩중학교",
-	},
-	{
-		question: "소가 웃으면?",
-		answer: "우유 (웃는 소 → 우유)",
 	},
 	{
 		question: "세상에서 가장 뜨거운 바다는?",
@@ -125,10 +185,6 @@ export const jokes: Joke[] = [
 		answer: "견인지역",
 	},
 	{
-		question: "소가 불에 타면?",
-		answer: "탄소",
-	},
-	{
 		question: "서울에 사는 거지 이름은?",
 		answer: "설거지",
 	},
@@ -143,10 +199,6 @@ export const jokes: Joke[] = [
 	{
 		question: "왕이 담배를 피우면?",
 		answer: "스모킹",
-	},
-	{
-		question: "소가 구걸을 한다면?",
-		answer: "우거지",
 	},
 	{
 		question: "햄버거 색깔은?",
@@ -203,18 +255,6 @@ export const jokes: Joke[] = [
 	{
 		question: "다리 중 아무도 보지 못하는 다리는?",
 		answer: "헛다리",
-	},
-	{
-		question: "소가 이기면?",
-		answer: "우승",
-	},
-	{
-		question: "소가 노래하면?",
-		answer: "소송",
-	},
-	{
-		question: "소가 죽으면?",
-		answer: "다이소",
 	},
 	{
 		question: "제일 폭력적인 동물 이름은?",
@@ -941,6 +981,10 @@ export const jokes: Joke[] = [
 		answer: "비만관리",
 	},
 	{
+		question: "다이어트하는 사람이 여름을 싫어하는 이유는?",
+		answer: "비만 와서",
+	},
+	{
 		question: "전사가 싸우다가 져서 울면?",
 		answer: "운전사",
 	},
@@ -1064,10 +1108,6 @@ export const jokes: Joke[] = [
 	{
 		question: "비가 자기소개하면?",
 		answer: "나비",
-	},
-	{
-		question: "소가 서울 가면?",
-		answer: "소울",
 	},
 	{
 		question: "11월에 뱀이랑 벌이 없는 이유는?",
@@ -1223,7 +1263,7 @@ export const jokes: Joke[] = [
 	},
 	{
 		question: "광부가 가장 많은 나라는?",
-		answer: "케냐 (캐는 나라)",
+		answer: "케냐",
 	},
 	{
 		question: "엄마가 도둑질하면?",
@@ -1255,7 +1295,7 @@ export const jokes: Joke[] = [
 	},
 	{
 		question: "침묵을 영어로 하면?",
-		answer: "노말 (no 말)",
+		answer: "노말",
 	},
 	{
 		question: "가장 정의로운 달은?",
@@ -1299,7 +1339,7 @@ export const jokes: Joke[] = [
 	},
 	{
 		question: "땅값이 가장 싼 동네는?",
-		answer: "일원동 (일 원)",
+		answer: "일원동",
 	},
 	{
 		question: "숫자 중에 화를 제일 많이 내는 숫자는?",
@@ -1346,10 +1386,6 @@ export const jokes: Joke[] = [
 		answer: "무라까와 쓰지마 (물 아까워 쓰지 마)",
 	},
 	{
-		question: "소가 번개를 맞으면?",
-		answer: "우사인볼트",
-	},
-	{
 		question: "노루가 다니는 길은?",
 		answer: "노르웨이",
 	},
@@ -1370,28 +1406,8 @@ export const jokes: Joke[] = [
 		answer: "별",
 	},
 	{
-		question: "가장 공부를 못하는 나라는?",
-		answer: "알제리 (알 제리)",
-	},
-	{
-		question: "세상에서 가장 큰 손은?",
-		answer: "만수무강",
-	},
-	{
-		question: "세상에서 가장 아름다운 그림은?",
-		answer: "그림의 떡",
-	},
-	{
-		question: "세상에서 가장 비싼 그림은?",
-		answer: "그리움",
-	},
-	{
 		question: "최고의 진통제는?",
 		answer: "안전",
-	},
-	{
-		question: "가장 사나운 곰은?",
-		answer: "흉곰",
 	},
 	{
 		question: "코끼리가 지나가면?",
@@ -1455,6 +1471,6 @@ export const jokes: Joke[] = [
 	},
 	{
 		question: "모자 사이에 사는 신은?",
-		answer: "캡사이신 (cap 사이 신)",
+		answer: "캡사이신",
 	},
 ];
